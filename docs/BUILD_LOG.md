@@ -136,7 +136,7 @@ them, the small model trains on the corrected pairs.
       from `tools/rating_page.html`) shows no bike ID or rider
       key; which note is which lives only in data/rating/key.json. Each rater's
       answers are one document `ratings/<their id>`, readable only by the owner.
-      Read back with ArtifactData, then `python tools/rating.py analyze FILE`
+      Export the answers, then `python tools/rating.py analyze FILE`
 - [x] Blind rating result (2026-10-22, one rater): too few verdicts per source to
       rank the models, but every "needs a fix" / "wrong" was a rule problem, not a
       writing one. New ops rules (docs/FORMAT.md, "Ops decisions 2026-10-22"):
@@ -300,8 +300,9 @@ The grounding check always reads the input itself, whatever the version.
 * Balance: after recalibration the real fleet is 42% `ok`, 29% `watch`, 29%
   `attention`, a usable mix as it stands. Keep the test split by date.
 
-## Before making this repo public
+## Made public (2026-12-02)
 
 `sql/reference/` holds a copy of a production function and
 `tools/pgcheck/schema.sql` mirrors part of the production schema. Neither holds
-data or credentials, but decide whether they should be public first.
+data or credentials; both are published so the parity test can run. Fleet data,
+adapters, notes and ratings stay private, and bike IDs in the code are synthetic.

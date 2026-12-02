@@ -218,9 +218,11 @@ ACTION: tyre check
   `km_over_allowance`, "N fault events" → `fault_events`, "ratio down N%" →
   `tyre_ratio_drop_pct` with the sign checked, ...) and flags "over the
   allowance" when nobody was over.
-* Still not checked automatically: phrasings outside those patterns, vague
-  comparisons ("in line with"), and whether the reasoning is sound. That is
-  what the blind ops rating is for.
+* Still not checked automatically (as of 2026-10-09): phrasings outside those
+  patterns, vague comparisons ("in line with"), and whether the reasoning is
+  sound. That is what the blind ops rating is for. Round 2 of the rating then
+  showed which of those matter, and `check_reasoning` has covered them since
+  2026-10-31 (see "Ops decisions 2026-10-31" above).
 
 ## Left out of v1, on purpose
 

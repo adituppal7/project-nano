@@ -9,10 +9,13 @@ The brief I started from is [docs/Project_Nano_SLM_Brief.pdf](docs/Project_Nano_
 The note format and the ops rules are in [docs/FORMAT.md](docs/FORMAT.md), and the
 dated record of every run and decision is in [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 
+A real note from the fine-tuned 3B on a held-out day. In the blind rating, ops
+picked it over the other two notes for that day, including the teacher's:
+
 ```
 STATUS: attention
-WHY: Tyre pressure flag: the ratio is down 3.6%, with energy use persistently above normal. Only 26 km today, 6 days running under 100: check the tyre and brakes.
-ACTION: tyre check, brake check
+WHY: Concern: a run above 60 km/h lasting 190 s, past the 180 s flag. Raise it with the rider; 161 km, 21 over the allowance: flag it too.
+ACTION: call rider
 ```
 
 ## How it works
