@@ -1,0 +1,10 @@
+# fleet data never leaves the machine it was exported to
+data/
+
+tools/pgcheck/node_modules/
+__pycache__/
+*.pyc
+.env
+tools/.venv/
+tools/.venv-train/
+runs/

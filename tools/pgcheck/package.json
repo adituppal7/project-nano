@@ -1,0 +1,9 @@
+{
+  "name": "pgcheck",
+  "private": true,
+  "description": "Runs the export SQL and energy_fleet_status() in PGlite for tests/test_parity.py",
+  "type": "module",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.16"
+  }
+}

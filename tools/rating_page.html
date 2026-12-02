@@ -1,0 +1,326 @@
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a work surface. Facts of one bike-day on the left, its three blind notes on the right;
+   a strip of 30 day-chips on top shows progress. Stacks to one column on a phone. */
+:root {
+  --bg: #f3f6f7; --surface: #ffffff; --ink: #14232b; --muted: #55666e; --line: #d5dee2;
+  --accent: #0d6f74; --accent-ink: #ffffff; --accent-soft: #dcefef;
+  --send: #23744a; --send-soft: #e1f2e8; --fix: #9a6512; --fix-soft: #f8edd8;
+  --wrong: #b42318; --wrong-soft: #fbe4e1;
+  --att: #b42318; --watch: #9a6512; --ok: #23744a;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e171b; --surface: #16232a; --ink: #e2ecef; --muted: #9db0b8; --line: #2a3b43;
+  --accent: #43b6b2; --accent-ink: #0b1417; --accent-soft: #19393b;
+  --send: #5cc48c; --send-soft: #17352a; --fix: #e2a94a; --fix-soft: #3a2d15;
+  --wrong: #f2786c; --wrong-soft: #40201d;
+  --att: #f2786c; --watch: #e2a94a; --ok: #5cc48c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e171b; --surface: #16232a; --ink: #e2ecef; --muted: #9db0b8; --line: #2a3b43;
+  --accent: #43b6b2; --accent-ink: #0b1417; --accent-soft: #19393b;
+  --send: #5cc48c; --send-soft: #17352a; --fix: #e2a94a; --fix-soft: #3a2d15;
+  --wrong: #f2786c; --wrong-soft: #40201d;
+  --att: #f2786c; --watch: #e2a94a; --ok: #5cc48c; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font-body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; padding-block: 20px 48px; display: grid; gap: 18px }
+h1 { font-size: 1.5rem; margin: 0; text-wrap: balance }
+h2 { font-size: 1.05rem; margin: 0 }
+p { margin: 0 }
+.muted { color: var(--muted) }
+.small { font-size: .875rem }
+.mono { font-family: var(--font-data); font-variant-numeric: tabular-nums }
+
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px }
+.sync { font-size: .85rem; color: var(--muted) }
+.sync[data-state="saved"]::before { content: "● "; color: var(--send) }
+.sync[data-state="saving"]::before { content: "● "; color: var(--fix) }
+.sync[data-state="error"], .sync[data-state="local"] { color: var(--wrong) }
+
+details.how { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 16px }
+details.how summary { cursor: pointer; font-weight: 700 }
+.how-grid { display: grid; gap: 10px; margin-top: 10px }
+.how-grid dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 }
+.how-grid dt { font-weight: 700 }
+.how-grid dd { margin: 0 }
+.role { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px }
+
+.strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.chip { font: 600 .8rem var(--font-data); min-width: 2.4rem; padding: 6px 0; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--muted); cursor: pointer; text-align: center }
+.chip.part { border-color: var(--fix); color: var(--fix) }
+.chip.done { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
+.chip[aria-current="true"] { outline: 2px solid var(--ink); outline-offset: 1px }
+.chip:disabled { opacity: .45; cursor: default }
+.progress { font-size: .9rem; color: var(--muted); margin-left: auto }
+
+.day { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) }
+@media (min-width: 900px) { .day { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: start } }
+.facts { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 12px }
+@media (min-width: 900px) { .facts { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px) } }
+.dayhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px }
+.status { font: 600 .78rem var(--font-data); text-transform: uppercase; letter-spacing: .06em; padding: 3px 8px; border-radius: 6px; border: 1px solid currentColor }
+.status.attention { color: var(--att) } .status.watch { color: var(--watch) } .status.ok { color: var(--ok) }
+.reasons { margin: 0; padding-left: 1.1rem; display: grid; gap: 2px }
+.reasons li.info { color: var(--muted); list-style: "– " }
+.factlist { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: .92rem }
+.factlist dt { color: var(--muted) }
+.factlist dd { margin: 0; font-family: var(--font-data); font-size: .86rem; overflow-wrap: anywhere }
+
+.notes { display: grid; gap: 12px }
+.note { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 10px }
+.note[data-v="send"] { border-color: var(--send) } .note[data-v="fix"] { border-color: var(--fix) } .note[data-v="wrong"] { border-color: var(--wrong) }
+.note-head { display: flex; align-items: center; gap: 10px }
+.letter { font: 700 1rem var(--font-data); width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent) }
+.why { font-size: 1.02rem; max-width: 70ch }
+.action { font: .85rem var(--font-data); color: var(--muted) }
+.action b { color: var(--ink); font-weight: 600 }
+.verdicts { display: flex; flex-wrap: wrap; gap: 8px }
+.vbtn { font: inherit; font-size: .92rem; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer }
+.vbtn:hover { border-color: var(--muted) }
+.vbtn[aria-pressed="true"][data-v="send"] { background: var(--send-soft); border-color: var(--send); color: var(--send) }
+.vbtn[aria-pressed="true"][data-v="fix"] { background: var(--fix-soft); border-color: var(--fix); color: var(--fix) }
+.vbtn[aria-pressed="true"][data-v="wrong"] { background: var(--wrong-soft); border-color: var(--wrong); color: var(--wrong) }
+
+.pick { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 10px }
+.pick-row { display: flex; flex-wrap: wrap; gap: 8px }
+.pbtn { font: 600 .95rem var(--font-body); padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer }
+.pbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
+textarea { font: inherit; font-size: .95rem; width: 100%; min-height: 3.2rem; resize: vertical; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px }
+.nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center }
+.nbtn { font: 700 .95rem var(--font-body); padding: 9px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer }
+.nbtn.ghost { background: transparent; color: var(--accent) }
+.nbtn:disabled { opacity: .45; cursor: default }
+.done-banner { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--r); padding: 12px 16px }
+button:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+@media (prefers-reduced-motion: no-preference) { .vbtn, .pbtn, .chip { transition: background-color .12s, border-color .12s } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>__TITLE__</h1>
+    <span class="sync" id="sync" data-state="local">Connecting…</span>
+  </header>
+
+  <details class="how" id="how" open>
+    <summary>How to rate (about 25 minutes)</summary>
+    <div class="how-grid">
+      <p>Each page is one real bike-day from <span id="period">the test days</span>. Read the facts, then judge each of the three notes as if it landed in tonight's report. The notes come from different writers in a random order, so don't try to guess which is which. Your answers save as you go, and nobody else can see them.</p>
+      <p>Give all three notes a verdict and pick one before moving on: a verdict on every note is what lets the writers be compared.</p>
+      <dl>
+        <dt>Send as is</dt><dd>Correct, and you would act on it exactly as written.</dd>
+        <dt>Needs a fix</dt><dd>The right idea, but something important is missing or unclear, or the action is not the one you would take.</dd>
+        <dt>Wrong</dt><dd>It says something the facts don't support, or it would send someone to do the wrong thing.</dd>
+      </dl>
+      <p>Then pick the note you would rather receive. Use the comment box for anything a verdict can't capture.</p>
+      <div class="role"><label for="role">Your role</label>
+        <select id="role">
+          <option value="">Choose…</option><option value="ops">Operations</option><option value="mechanic">Mechanic</option>
+          <option value="management">Management</option><option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+  </details>
+
+  <nav class="strip" id="strip" aria-label="Bike-days"></nav>
+  <section class="day" id="day" aria-live="polite"></section>
+  <div class="nav">
+    <button class="nbtn ghost" id="prev" type="button">← Previous</button>
+    <span class="small muted" id="hint" aria-live="polite"></span>
+    <button class="nbtn" id="next" type="button">Next →</button>
+  </div>
+</div>
+
+<script type="application/json" id="items">/*__ITEMS__*/</script>
+<script>
+(() => {
+  const ITEMS = JSON.parse(document.getElementById("items").textContent);
+  const LETTERS = ["A", "B", "C"];
+  const VERDICTS = [["send", "Send as is"], ["fix", "Needs a fix"], ["wrong", "Wrong"]];
+  const KEY = "fleet-note-rating-__ROUND__";   // per round: item ids d01..d30 repeat across rounds
+  let state = { role: "", verdicts: {} };
+  try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch (e) {}
+  let idx = Math.max(0, ITEMS.findIndex(it => !complete(it.item)));
+  if (idx < 0) idx = 0;
+
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+  function v(item) { return state.verdicts[item] || (state.verdicts[item] = {}); }
+  function complete(item) { const r = state.verdicts[item]; return !!r && LETTERS.every(l => r[l]) && !!r.best; }
+  function partial(item) { const r = state.verdicts[item]; return !!r && (LETTERS.some(l => r[l]) || !!r.best); }
+  function doneCount() { return ITEMS.filter(it => complete(it.item)).length; }
+  function firstOpen() { return ITEMS.findIndex(it => !complete(it.item)); }
+  function reachable(i) { const f = firstOpen(); return f < 0 || i <= f || complete(ITEMS[i].item); }
+  function missing(item) {
+    const r = state.verdicts[item] || {}, left = LETTERS.filter(l => !r[l]);
+    const parts = [];
+    if (left.length) parts.push(`judge note${left.length > 1 ? "s" : ""} ${left.length > 1 ? left.slice(0, -1).join(", ") + " and " + left.at(-1) : left[0]}`);
+    if (!r.best) parts.push("pick the one you'd rather receive");
+    return parts.length ? parts.join(" and ") + " to go on" : "";
+  }
+  function period() {
+    const ds = ITEMS.map(it => it.date).sort(), fmt = (d, o) => new Date(d + "T00:00:00").toLocaleDateString("en-GB", o);
+    const a = ds[0], b = ds[ds.length - 1];
+    return a.slice(0, 7) === b.slice(0, 7) ? `${fmt(a, { day: "numeric" })}–${fmt(b, { day: "numeric", month: "long" })}`
+                                         : `${fmt(a, { day: "numeric", month: "long" })} – ${fmt(b, { day: "numeric", month: "long" })}`;
+  }
+
+  function parseNote(text) {
+    const out = { why: "", action: "" };
+    for (const ln of text.split("\n")) {
+      if (ln.startsWith("WHY:")) out.why = ln.slice(4).trim();
+      else if (ln.startsWith("ACTION:")) out.action = ln.slice(7).trim();
+    }
+    return out;
+  }
+
+  function renderStrip() {
+    const strip = $("strip"); strip.replaceChildren();
+    ITEMS.forEach((it, i) => {
+      const b = el("button", "chip", String(i + 1));
+      b.type = "button";
+      if (complete(it.item)) b.classList.add("done"); else if (partial(it.item)) b.classList.add("part");
+      b.setAttribute("aria-current", i === idx ? "true" : "false");
+      b.setAttribute("aria-label", `Bike-day ${i + 1}` + (complete(it.item) ? ", rated" : ""));
+      b.disabled = !reachable(i);
+      b.onclick = () => { idx = i; render(); };
+      strip.append(b);
+    });
+    const p = el("span", "progress", `${doneCount()} of ${ITEMS.length} rated`);
+    strip.append(p);
+  }
+
+  function renderDay() {
+    const it = ITEMS[idx], r = v(it.item), day = $("day");
+    day.replaceChildren();
+    const facts = el("article", "facts");
+    const head = el("div", "dayhead");
+    head.append(el("h2", null, `Bike-day ${idx + 1} of ${ITEMS.length}`), el("span", `status ${it.status}`, it.status));
+    facts.append(head, el("p", "muted small mono", it.date));
+    const rs = el("ul", "reasons");
+    for (const ln of it.reasons.split("\n")) {
+      if (ln.startsWith("Also noted")) {
+        for (const x of ln.split(": ").slice(1).join(": ").split("; ")) rs.append(el("li", "info", x + " (noted only)"));
+      } else rs.append(el("li", null, ln));
+    }
+    facts.append(el("p", "small muted", "Why the status was set"), rs);
+    const dl = el("dl", "factlist");
+    for (const ln of it.facts.split("\n")) {
+      const i = ln.indexOf(": ");
+      dl.append(el("dt", null, i > 0 ? ln.slice(0, i) : ""), el("dd", null, i > 0 ? ln.slice(i + 2) : ln));
+    }
+    facts.append(dl);
+
+    const notes = el("div", "notes");
+    for (const n of it.notes) {
+      const p = parseNote(n.text);
+      const card = el("article", "note"); if (r[n.label]) card.dataset.v = r[n.label];
+      const nh = el("div", "note-head"); nh.append(el("span", "letter", n.label), el("span", "small muted", "Note " + n.label));
+      const why = el("p", "why", p.why || n.text);
+      const act = el("p", "action"); act.append("Action: "); act.append(el("b", null, p.action || "–"));
+      const vb = el("div", "verdicts"); vb.setAttribute("role", "group"); vb.setAttribute("aria-label", `Verdict for note ${n.label}`);
+      for (const [key, label] of VERDICTS) {
+        const b = el("button", "vbtn", label); b.type = "button"; b.dataset.v = key;
+        b.setAttribute("aria-pressed", r[n.label] === key ? "true" : "false");
+        b.onclick = () => { r[n.label] = r[n.label] === key ? undefined : key; changed(); };
+        vb.append(b);
+      }
+      card.append(nh, why, act, vb);
+      notes.append(card);
+    }
+    const pick = el("div", "pick");
+    pick.append(el("h2", null, "Which note would you rather receive?"));
+    const row = el("div", "pick-row");
+    for (const opt of [...LETTERS, "none"]) {
+      const b = el("button", "pbtn", opt === "none" ? "None of them" : "Note " + opt); b.type = "button";
+      b.setAttribute("aria-pressed", r.best === opt ? "true" : "false");
+      b.onclick = () => { r.best = r.best === opt ? undefined : opt; changed(); };
+      row.append(b);
+    }
+    const ta = el("textarea"); ta.id = "comment-" + it.item; ta.placeholder = "Comment (optional): what's missing, wrong, or well put?";
+    ta.value = r.comment || "";
+    ta.oninput = () => { r.comment = ta.value; changed(false); };
+    pick.append(row, ta);
+    notes.append(pick);
+    if (doneCount() === ITEMS.length) notes.append(el("div", "done-banner", `All ${ITEMS.length} bike-days rated. Thank you. You can still change any answer.`));
+    day.append(facts, notes);
+    $("prev").disabled = idx === 0;
+    $("next").disabled = !complete(it.item);
+    $("hint").textContent = missing(it.item);
+    $("next").textContent = idx === ITEMS.length - 1 ? "Back to the first" : "Next →";
+  }
+
+  function render() { renderStrip(); renderDay(); $("role").value = state.role || ""; }
+
+  // ---- saving: browser draft always; the shared store when this view has it ----
+  let ref = null, writable = true, timer = null, saving = false, dirty = false;
+  function setSync(s, text) { const n = $("sync"); n.dataset.state = s; n.textContent = text; }
+  function clean() {
+    const verdicts = {};
+    for (const [k, r] of Object.entries(state.verdicts)) {
+      const o = {}; for (const f of ["A", "B", "C", "best", "comment"]) if (r && r[f]) o[f] = r[f];
+      if (Object.keys(o).length) verdicts[k] = o;
+    }
+    return { role: state.role || "", verdicts, rated: doneCount(), updated: new Date().toISOString(), round: "__ROUND__", version: 2 };
+  }
+  function changed(rerender = true) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (rerender) render(); else renderStrip();
+    if (ref && writable) { clearTimeout(timer); timer = setTimeout(push, 700); setSync("saving", "Saving…"); }
+  }
+  async function push() {
+    if (saving) { dirty = true; return; }
+    saving = true;
+    try { await ref.set(clean()); setSync("saved", "Saved"); }
+    catch (e) {
+      if (e && e.code === "invalid_argument") { writable = false; setSync("error", "View only: ask the owner to invite you as an Editor to save ratings"); }
+      else setSync("error", "Not saved yet; your answers are kept in this browser. Try again in a moment.");
+    }
+    saving = false;
+    if (dirty) { dirty = false; push(); }
+  }
+
+  $("role").onchange = e => { state.role = e.target.value; changed(false); };
+  $("prev").onclick = () => { if (idx > 0) { idx--; render(); window.scrollTo({ top: 0 }); } };
+  $("next").onclick = () => { idx = (idx + 1) % ITEMS.length; render(); window.scrollTo({ top: 0 }); };
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("textarea, select")) return;
+    if (e.key === "ArrowRight") $("next").click();
+    if (e.key === "ArrowLeft" && idx > 0) $("prev").click();
+  });
+  $("period").textContent = period();
+  render();
+  setSync("local", "Answers are kept in this browser until the page connects");
+
+  (async () => {
+    if (!window.claude || !window.claude.use) { setSync("local", "Open this page on claude.ai to save your ratings"); return; }
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) { setSync("local", "Sign in on claude.ai to save your ratings; for now they stay in this browser"); return; }
+    const uid = await user.id();
+    if (!uid) { setSync("local", "Sign in on claude.ai to save your ratings; for now they stay in this browser"); return; }
+    ref = db.doc("ratings/" + uid);
+    try {
+      const snap = await ref.get();
+      if (snap.exists) {
+        const remote = snap.data() || {};
+        state.role = state.role || remote.role || "";
+        for (const [k, r] of Object.entries(remote.verdicts || {})) state.verdicts[k] = Object.assign({}, r, state.verdicts[k] || {});
+        idx = Math.max(0, ITEMS.findIndex(it => !complete(it.item)));
+      }
+      render();
+      const answered = Object.values(state.verdicts).some(r => r && Object.values(r).some(Boolean));
+      if (answered || state.role) await push(); else setSync("saved", "Connected: answers save as you go");
+    } catch (e) { setSync("error", "Could not reach saved ratings; your answers are kept in this browser."); }
+  })();
+})();
+</script>
